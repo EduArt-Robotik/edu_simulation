@@ -12,6 +12,15 @@
           <box size="${size} ${size} ${size}"/>
         </geometry>
       </visual>
+      <visual name="${name}_front_marker">
+        <origin xyz="${size/2} 0 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="${size/2} ${size/2} ${size/2}"/>
+        </geometry>
+        <material name="${name}_red">
+          <color rgba="1 0 0 1"/>
+        </material>
+      </visual>
       <collision>
         <geometry>
           <box size="${size} ${size} ${size}"/>
