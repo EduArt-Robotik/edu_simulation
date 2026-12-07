@@ -192,3 +192,5 @@ LIBGL_DRI3_DISABLE=true ros2 launch edu_simulation gazebo.launch.py
 ## Usage
 
 ### Robots
+
+[configure distance Sensors](documentation/sensorring.md)

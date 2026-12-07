@@ -14,6 +14,7 @@
 
 #include <Eigen/Geometry>
 
+#include <cstddef>
 #include <memory>
 
 namespace eduart {
@@ -41,7 +42,8 @@ public:
 
   void initialize(const robot::SensorPointCloud::Parameter& parameter) override;
   static Parameter get_parameter(
-    const std::string& name, const std::vector<std::string>& sensor_names, rclcpp::Node& ros_node);
+    const std::string& name, const std::vector<std::string>& sensor_names,
+    std::size_t resolution, rclcpp::Node& ros_node);
   inline const Parameter& parameter() const { return _parameter; }
   inline const std::map<std::string, std::shared_ptr<HardwareInterface>>& virtualRangeSensor() const {
     return _virtual_range_sensor;

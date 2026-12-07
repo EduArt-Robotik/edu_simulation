@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-  <xacro:macro name="range_sensor" params="name parent_link topic_name visualize:=false *origin">
+  <xacro:macro name="range_sensor" params="name parent_link topic_name visualize:=false resolution:=8 *origin">
     <xacro:include filename="$(find edu_simulation)/model/eduard/inertial.urdf"/>
 
     <xacro:property name="size" value="0.01"/>
@@ -44,13 +44,13 @@
         <ray>
           <scan>
             <horizontal>
-              <samples>8</samples>
+              <samples>${resolution}</samples>
               <resolution>1</resolution>
               <min_angle>-0.392699093</min_angle>
               <max_angle>0.392699093</max_angle>
             </horizontal>
             <vertical>
-              <samples>8</samples>
+              <samples>${resolution}</samples>
               <resolution>1</resolution>
               <min_angle>-0.392699093</min_angle>
               <max_angle>0.392699093</max_angle>

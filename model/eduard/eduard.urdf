@@ -14,10 +14,14 @@
   <xacro:arg name="wheel_type" default="mecanum"/>
   <xacro:arg name="lidar_type" default="rplidar_a2m12"/>
   <xacro:arg name="export_pose" default="false"/>
+  <xacro:arg name="tof_sensor_configuration" default="full"/>
+  <xacro:arg name="tof_sensor_resolution" default="8"/>
 
   <xacro:property name="wheel_type" value="$(arg wheel_type)"/>
   <xacro:property name="lidar_type" value="$(arg lidar_type)"/>
   <xacro:property name="export_pose" value="$(arg export_pose)"/>
+  <xacro:property name="tof_sensor_configuration" value="$(arg tof_sensor_configuration)"/>
+  <xacro:property name="tof_sensor_resolution" value="$(arg tof_sensor_resolution)"/>
 
   <!-- chassis -->
   <link name="base_link">
@@ -141,59 +145,13 @@
     <origin xyz="0 0 0.025" rpy="0 0 0"/>
   </xacro:imu>
 
-  <!-- <xacro:range_sensor name="range_front_left" parent_link="base_link" topic_name="$(arg robot_name)/range/front/left" visualize="true">
-    <origin xyz="0.17 0.063 0.045" rpy="0 0 0"/>
-  </xacro:range_sensor> -->
-  <!-- <xacro:range_sensor name="range_front_right" parent_link="base_link" topic_name="$(arg robot_name)/range/front/right" visualize="true">
-    <origin xyz="0.17 -0.063 0.045" rpy="0 0 0"/>
-  </xacro:range_sensor> -->
-  <!-- <xacro:range_sensor name="range_rear_left" parent_link="base_link" topic_name="$(arg robot_name)/range/rear/left" visualize="true">
-    <origin xyz="-0.17 0.063 0.05" rpy="0 0 3.141592654"/>
-  </xacro:range_sensor> -->
-  <!-- <xacro:range_sensor name="range_rear_right" parent_link="base_link" topic_name="$(arg robot_name)/range/rear/right" visualize="true">
-    <origin xyz="-0.17 -0.063 0.05" rpy="0 0 3.141592654"/>
-  </xacro:range_sensor> -->
-
-  <!-- Sensorring Sensors -->
-  <!-- Left Ring -->
-  <xacro:range_sensor name="range_front_left" parent_link="base_link" topic_name="$(arg robot_name)/range/front/left" visualize="true">
-    <origin xyz="0.185 0.066 0.040" rpy="1.5707963 0 0.3490659"/>
-  </xacro:range_sensor>
-  <xacro:range_sensor name="range_rear_left" parent_link="base_link" topic_name="$(arg robot_name)/range/rear/left" visualize="true">
-    <origin xyz="-0.185 0.066 0.050" rpy="0 0 2.7925268"/>
-  </xacro:range_sensor>
-  <xacro:range_sensor name="range_sidepanel_left" parent_link="base_link" topic_name="$(arg robot_name)/range/sidepanel/left" visualize="true">
-    <origin xyz="0.025 0.107 0.070" rpy="0 0 1.570796327"/>
-  </xacro:range_sensor>
-  <xacro:range_sensor name="range_board_0_left" parent_link="base_link" topic_name="$(arg robot_name)/range/board_0/left" visualize="true">
-    <origin xyz="0.185 0.000 0.0735" rpy="0.0 -0.1472534 0.0"/>
-  </xacro:range_sensor>
-  <xacro:range_sensor name="range_board_3_left" parent_link="base_link" topic_name="$(arg robot_name)/range/board_3/left" visualize="true">
-    <origin xyz="0.050 0.109 0.1125" rpy="0 -0.1472534 0.9599311"/>
-  </xacro:range_sensor>
-  <xacro:range_sensor name="range_board_4_left" parent_link="base_link" topic_name="$(arg robot_name)/range/board_4/left" visualize="true">
-    <origin xyz="0.0 0.109 0.1125" rpy="0 -0.1472534 2.1816616"/>
-  </xacro:range_sensor>
-
-  <!-- Right Ring -->
-  <xacro:range_sensor name="range_front_right" parent_link="base_link" topic_name="$(arg robot_name)/range/front/right" visualize="true">
-    <origin xyz="0.185 -0.066 0.040" rpy="1.5707963 0 -0.3490659"/>
-  </xacro:range_sensor>
-  <xacro:range_sensor name="range_rear_right" parent_link="base_link" topic_name="$(arg robot_name)/range/rear/right" visualize="true">
-    <origin xyz="-0.185 -0.066 0.050" rpy="0 0 -2.7925268"/>
-  </xacro:range_sensor>
-  <xacro:range_sensor name="range_board_5_right" parent_link="base_link" topic_name="$(arg robot_name)/range/board_5/right" visualize="true">
-    <origin xyz="-0.185 0.000 0.0735" rpy="0 -0.1472534 -3.1415927"/>
-  </xacro:range_sensor>
-  <xacro:range_sensor name="range_sidepanel_right" parent_link="base_link" topic_name="$(arg robot_name)/range/sidepanel/right" visualize="true">
-    <origin xyz="0.025 -0.107 0.070" rpy="0 0 -1.5707963"/>
-  </xacro:range_sensor>
-  <xacro:range_sensor name="range_board_2_right" parent_link="base_link" topic_name="$(arg robot_name)/range/board_2/right" visualize="true">
-    <origin xyz="0.050 -0.109 0.1125" rpy="0 -0.1472534 -0.9599311"/>
-  </xacro:range_sensor>
-  <xacro:range_sensor name="range_board_3_right" parent_link="base_link" topic_name="$(arg robot_name)/range/board_3/right" visualize="true">
-    <origin xyz="0.000 -0.109 0.1125" rpy="0 -0.1472534 -2.1816615"/>
-  </xacro:range_sensor>
+    <xacro:if value="${tof_sensor_configuration == 'full'}">
+      <xacro:sensorring_full parent_link="base_link" visualize="false"
+          resolution="${tof_sensor_resolution}"/>
+    </xacro:if>
+    <xacro:if value="${tof_sensor_configuration == 'lights_only'}">
+      <xacro:sensorring_lights_only parent_link="base_link" visualize="false"/>
+    </xacro:if>
 
   <!-- Lidars, only one must be selected -->
   <xacro:if value="${lidar_type == 'rplidar_a2m12'}">
@@ -212,6 +170,8 @@
   <gazebo>
     <plugin filename="libeduard-model-plugin.so" name="eduart::simulation::EduardModelPlugin">
       <kinematic value="$(arg wheel_type)"/>
+      <tof_sensor_configuration>${tof_sensor_configuration}</tof_sensor_configuration>
+      <tof_sensor_resolution>${tof_sensor_resolution}</tof_sensor_resolution>
       <motor name="motor_a" joint_name="motor_a_wheel_joint"/>
       <motor name="motor_b" joint_name="motor_b_wheel_joint"/>
       <motor name="motor_c" joint_name="motor_c_wheel_joint"/>

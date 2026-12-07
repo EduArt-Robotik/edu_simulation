@@ -71,10 +71,13 @@ static std::shared_ptr<sensor_msgs::msg::PointCloud2> create_point_cloud(
 }
 
 SensorTofRingHardware::Parameter SensorTofRingHardware::get_parameter(
-  const std::string& name, const std::vector<std::string>& sensor_names, rclcpp::Node& ros_node)
+  const std::string& name, const std::vector<std::string>& sensor_names,
+  const std::size_t resolution, rclcpp::Node& ros_node)
 {
   Parameter parameter;
   SensorTofHardware::Parameter sensor_parameter;
+  sensor_parameter.number_of_zones.horizontal = resolution;
+  sensor_parameter.number_of_zones.vertical = resolution;
   const std::string side = name.find("right") != std::string::npos ? "right" : "left"; // \todo only works if right or left is contained in name
 
   for (const auto& sensor_name : sensor_names) {

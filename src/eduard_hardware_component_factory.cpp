@@ -9,6 +9,7 @@
 
 #include <gz/sim/Model.hh>
 #include <string>
+#include <stdexcept>
 
 namespace eduart {
 namespace simulation {
@@ -48,7 +49,25 @@ EduardHardwareComponentFactory::EduardHardwareComponentFactory(
     hardware_adapter->registerMotorController(motor_controller_hardware);
   }
 
-  createSensorring(entity, sdf, ecm, ros_node, model_name);
+  // Distance Sensor creation
+  // fetch sensorring configuration [full, lights_only]
+  std::string sensor_configuration = "full";
+  if (const auto element = sdf->FindElement("tof_sensor_configuration"); element != nullptr) {
+    sensor_configuration = element->Get<std::string>();
+  }
+  if (sensor_configuration != "full" && sensor_configuration != "lights_only") {
+    throw std::invalid_argument(
+      "unsupported tof_sensor_configuration: " + sensor_configuration +
+      " (expected 'full' or 'lights_only')");
+  }
+  if (sensor_configuration == "lights_only") {
+    RCLCPP_INFO(ros_node.get_logger(), "Creating lights only configuration...");
+    createLightsOnly(entity, sdf, ecm, ros_node, model_name);
+  }
+  else if (sensor_configuration == "full") {
+    RCLCPP_INFO(ros_node.get_logger(), "Creating full sensorring configuration...");
+    createSensorring(entity, sdf, ecm, ros_node, model_name);
+  }
 
   // IMU Sensor
   _hardware["imu"] = std::make_shared<GazeboImuSensor>(model_name + "/imu", model_name + "/imu");
@@ -60,17 +79,77 @@ EduardHardwareComponentFactory::EduardHardwareComponentFactory(
   _hardware["all"] = std::make_shared<GazeboLighting>();
 }
 
-void EduardHardwareComponentFactory::createSensorring(
+void EduardHardwareComponentFactory::createLightsOnly(
   const gz::sim::Entity& entity, const std::shared_ptr<const sdf::Element>& sdf,
   gz::sim::EntityComponentManager& ecm, rclcpp::Node& ros_node, const std::string model_name)
 {
   // Tof and Range Sensor
-  const std::vector<std::string> tof_sensors_left  = {"headlight", "taillight", "board_0","sidepanel", "board_3", "board_4"};
-  const std::vector<std::string> tof_sensors_right = {"headlight", "taillight", "board_5","sidepanel", "board_2", "board_3"};
+  const std::vector<std::string> tof_sensors_left  = {"front", "rear"};
+  const std::vector<std::string> tof_sensors_right = {"front", "rear"};
 
   // Left Ring
   auto parameter_left = SensorTofRingHardware::get_parameter(
-    "tof_sensor_ring_left", tof_sensors_left, ros_node
+    "tof_sensor_ring_left", tof_sensors_left,8, ros_node //lights always have resolution 8
+  );
+
+  parameter_left.tof_sensor[0].name = "range.front.left";
+  parameter_left.tof_sensor[0].virtual_range_sensor = true;
+  parameter_left.tof_sensor[0].gz_feedback_topic_name = model_name + "/range/front/left/points";
+  parameter_left.tof_sensor[0].transform.setOrigin({0.17, 0.063, 0.045});
+  parameter_left.tof_sensor[0].transform.setRotation(tf2::Quaternion(0.0, 0.0, 0.0, 1.0));
+
+  parameter_left.tof_sensor[1].name = "range.rear.left";
+  parameter_left.tof_sensor[1].virtual_range_sensor = true;
+  parameter_left.tof_sensor[1].gz_feedback_topic_name = model_name + "/range/rear/left/points";
+  parameter_left.tof_sensor[1].transform.setOrigin({-0.17, 0.063, 0.05});
+  parameter_left.tof_sensor[1].transform.setRotation(tf2::Quaternion(0.0, 0.0, 1.0, 0.0));
+
+  auto left_ring = std::make_shared<SensorTofRingHardware>("tof_sensor_ring_left", parameter_left, ros_node);
+
+  // Right Ring
+  auto parameter_right = SensorTofRingHardware::get_parameter(
+    "tof_sensor_ring_right", tof_sensors_right, 8, ros_node // lights always have resolution 8
+  );
+
+  parameter_right.tof_sensor[0].name = "range.front.right";
+  parameter_right.tof_sensor[0].virtual_range_sensor = true;
+  parameter_right.tof_sensor[0].gz_feedback_topic_name = model_name + "/range/front/right/points";
+  parameter_right.tof_sensor[0].transform.setOrigin({0.17, -0.063, 0.045});
+  parameter_right.tof_sensor[0].transform.setRotation(tf2::Quaternion(0.0, 0.0, 0.0, 1.0));
+
+  parameter_right.tof_sensor[1].name = "range.rear.right";
+  parameter_right.tof_sensor[1].virtual_range_sensor = true;
+  parameter_right.tof_sensor[1].gz_feedback_topic_name = model_name + "/range/rear/right/points";
+  parameter_right.tof_sensor[1].transform.setOrigin({-0.17, -0.063, 0.05});
+  parameter_right.tof_sensor[1].transform.setRotation(tf2::Quaternion(0.0, 0.0, 1.0, 0.0));
+
+  auto right_ring = std::make_shared<SensorTofRingHardware>("tof_sensor_ring_right", parameter_right, ros_node);
+  std::vector<std::shared_ptr<robot::SensorPointCloud::SensorInterface>> ring = { left_ring, right_ring };
+  _hardware["tof_sensor_ring"] = std::make_shared<robot::hardware::can_gateway::SensorPointCloudFusion>(ring);
+  _hardware.insert(left_ring->virtualRangeSensor().begin(), left_ring->virtualRangeSensor().end());
+  _hardware.insert(right_ring->virtualRangeSensor().begin(), right_ring->virtualRangeSensor().end());
+}
+
+void EduardHardwareComponentFactory::createSensorring(
+  const gz::sim::Entity& entity, const std::shared_ptr<const sdf::Element>& sdf,
+  gz::sim::EntityComponentManager& ecm, rclcpp::Node& ros_node, const std::string model_name)
+{
+  int sensor_resolution = 32;
+  if (const auto element = sdf->FindElement("tof_sensor_resolution"); element != nullptr) {
+    sensor_resolution = element->Get<int>();
+  }
+  if (sensor_resolution <= 0) {
+    throw std::invalid_argument("tof_sensor_resolution must be greater than zero");
+  }
+  RCLCPP_INFO(ros_node.get_logger(), "ToF sensor resolution set to %d", sensor_resolution);
+
+  // Tof and Range Sensor
+  const std::vector<std::string> tof_sensors_left = std::vector<std::string>{"headlight", "taillight", "board_0", "sidepanel", "board_3", "board_4"};
+  const std::vector<std::string> tof_sensors_right = std::vector<std::string>{"headlight", "taillight", "board_5", "sidepanel", "board_2", "board_3"};
+
+  // Left Ring
+  auto parameter_left = SensorTofRingHardware::get_parameter(
+    "tof_sensor_ring_left", tof_sensors_left, static_cast<std::size_t>(sensor_resolution), ros_node
   );
 
   parameter_left.tof_sensor[0].name = "range.front.left";
@@ -113,7 +192,7 @@ void EduardHardwareComponentFactory::createSensorring(
 
   // Right Ring
   auto parameter_right = SensorTofRingHardware::get_parameter(
-    "tof_sensor_ring_right", tof_sensors_right, ros_node
+    "tof_sensor_ring_right", tof_sensors_right, static_cast<std::size_t>(sensor_resolution), ros_node
   );
 
   parameter_right.tof_sensor[0].name = "range.front.right";
@@ -151,6 +230,7 @@ void EduardHardwareComponentFactory::createSensorring(
   parameter_right.tof_sensor[5].gz_feedback_topic_name = model_name + "/range/board_3/right/points";
   parameter_right.tof_sensor[5].transform.setOrigin({0.000, -0.109, 0.1125});
   parameter_right.tof_sensor[5].transform.setRotation(tf2::Quaternion(-0.065249,-0.033966,-0.884608,0.460498));
+  
 
   auto right_ring = std::make_shared<SensorTofRingHardware>("tof_sensor_ring_right", parameter_right, ros_node);
   std::vector<std::shared_ptr<robot::SensorPointCloud::SensorInterface>> ring = { left_ring, right_ring };
