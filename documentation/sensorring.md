@@ -10,7 +10,7 @@ by default a robot with only the light sensors is loaded.
 
 You can configure the behavior with the following launch parameters:
 ```bash
-ros2 launch edu_simulation spawn_eduard.launch.py tof_sensor_configuration:=full tof_sensor_resolution:=32
+ros2 launch edu_simulation eduard.launch.py tof_sensor_configuration:=full tof_sensor_resolution:=32
 ```
 
 **tof_sensor_configuration**:  

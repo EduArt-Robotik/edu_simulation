@@ -14,7 +14,7 @@
   <xacro:arg name="wheel_type" default="mecanum"/>
   <xacro:arg name="lidar_type" default="rplidar_a2m12"/>
   <xacro:arg name="export_pose" default="false"/>
-  <xacro:arg name="tof_sensor_configuration" default="full"/>
+  <xacro:arg name="tof_sensor_configuration" default="lights_only"/>
   <xacro:arg name="tof_sensor_resolution" default="8"/>
 
   <xacro:property name="wheel_type" value="$(arg wheel_type)"/>

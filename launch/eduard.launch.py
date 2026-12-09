@@ -20,6 +20,13 @@ def generate_launch_description():
   lidar_type = LaunchConfiguration('lidar_type')
   lidar_type_arg = DeclareLaunchArgument('lidar_type', default_value='rplidar_a2m12', choices=['rplidar_a2m12', 'livox_mid360'])
 
+  tof_sensor_configuration = LaunchConfiguration('tof_sensor_configuration')
+  tof_sensor_configuration_arg = DeclareLaunchArgument(
+    'tof_sensor_configuration', default_value='lights_only', choices=['full', 'lights_only'])
+
+  tof_sensor_resolution = LaunchConfiguration('tof_sensor_resolution')
+  tof_sensor_resolution_arg = DeclareLaunchArgument('tof_sensor_resolution', default_value='8', description='Resolution of the ToF sensor ring[value x value]; lights only support 8x8')
+
   pos_x = LaunchConfiguration('pos_x')
   pos_x_arg = DeclareLaunchArgument('pos_x', default_value='0.0')
 
@@ -52,7 +59,9 @@ def generate_launch_description():
       "pos_z": pos_z,
       "yaw": yaw,
       'lidar_type': lidar_type,
-      'export_pose': export_pose
+      'export_pose': export_pose,
+      'tof_sensor_configuration': tof_sensor_configuration,
+      'tof_sensor_resolution': tof_sensor_resolution
     }.items()
   )
 
@@ -103,6 +112,8 @@ def generate_launch_description():
     edu_robot_namespace_arg,
     wheel_type_arg,
     lidar_type_arg,
+    tof_sensor_configuration_arg,
+    tof_sensor_resolution_arg,
     pos_x_arg,
     pos_y_arg,
     pos_z_arg,

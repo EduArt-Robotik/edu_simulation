@@ -26,7 +26,7 @@ def generate_launch_description():
     'tof_sensor_configuration', default_value='lights_only', choices=['full', 'lights_only'])
 
   tof_sensor_resolution = LaunchConfiguration('tof_sensor_resolution')
-  tof_sensor_resolution_arg = DeclareLaunchArgument('tof_sensor_resolution', default_value='8', description='Resolution of the ToF sensor ring; lights only support 8x8')
+  tof_sensor_resolution_arg = DeclareLaunchArgument('tof_sensor_resolution', default_value='8', description='Resolution of the ToF sensor ring[value x value]; lights only support 8x8')
 
   lidar_type = LaunchConfiguration('lidar_type')
   lidar_type_arg = DeclareLaunchArgument('lidar_type', default_value='rplidar_a2m12', choices=['rplidar_a2m12', 'livox_mid360'])

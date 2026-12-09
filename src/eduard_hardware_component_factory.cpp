@@ -134,7 +134,7 @@ void EduardHardwareComponentFactory::createSensorring(
   const gz::sim::Entity& entity, const std::shared_ptr<const sdf::Element>& sdf,
   gz::sim::EntityComponentManager& ecm, rclcpp::Node& ros_node, const std::string model_name)
 {
-  int sensor_resolution = 32;
+  int sensor_resolution = 8;
   if (const auto element = sdf->FindElement("tof_sensor_resolution"); element != nullptr) {
     sensor_resolution = element->Get<int>();
   }
