@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-  <xacro:macro name="range_sensor" params="name parent_link topic_name visualize:=false *origin">
+  <xacro:macro name="range_sensor" params="name parent_link topic_name visualize:=false resolution:=8 *origin">
     <xacro:include filename="$(find edu_simulation)/model/eduard/inertial.urdf"/>
 
     <xacro:property name="size" value="0.01"/>
@@ -12,6 +12,15 @@
           <box size="${size} ${size} ${size}"/>
         </geometry>
       </visual>
+      <visual name="${name}_front_marker">
+        <origin xyz="${size/2} 0 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="${size/2} ${size/2} ${size/2}"/>
+        </geometry>
+        <material name="${name}_red">
+          <color rgba="1 0 0 1"/>
+        </material>
+      </visual>
       <collision>
         <geometry>
           <box size="${size} ${size} ${size}"/>
@@ -20,7 +29,8 @@
       <xacro:inertial_block mass="0.1" width="${size}" length="${size}" height="${size}"/>
     </link>
 
-    <joint name="${name}_joint" type="continuous">
+    <joint name="${name}_joint" type="revolute">
+      <limit effort="0" velocity="0.0" lower="0.0" upper="0.0" />
       <xacro:insert_block name="origin"/>
       <parent link="${parent_link}"/>
       <child link="${name}_link"/>
@@ -35,13 +45,13 @@
         <ray>
           <scan>
             <horizontal>
-              <samples>8</samples>
+              <samples>${resolution}</samples>
               <resolution>1</resolution>
               <min_angle>-0.392699093</min_angle>
               <max_angle>0.392699093</max_angle>
             </horizontal>
             <vertical>
-              <samples>8</samples>
+              <samples>${resolution}</samples>
               <resolution>1</resolution>
               <min_angle>-0.392699093</min_angle>
               <max_angle>0.392699093</max_angle>

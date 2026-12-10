@@ -7,16 +7,21 @@
   <xacro:include filename="$(find edu_simulation)/model/eduard/lidar.urdf"/>
   <xacro:include filename="$(find edu_simulation)/model/eduard/livox_mid360.urdf"/>
   <xacro:include filename="$(find edu_simulation)/model/eduard/lighting.urdf"/>
+  <xacro:include filename="$(find edu_simulation)/model/eduard/sensorring.urdf"/>
 
   <!-- Arguments -->
   <xacro:arg name="robot_name" default="eduard"/>
   <xacro:arg name="wheel_type" default="mecanum"/>
   <xacro:arg name="lidar_type" default="rplidar_a2m12"/>
   <xacro:arg name="export_pose" default="false"/>
+  <xacro:arg name="tof_sensor_configuration" default="lights_only"/>
+  <xacro:arg name="tof_sensor_resolution" default="8"/>
 
   <xacro:property name="wheel_type" value="$(arg wheel_type)"/>
   <xacro:property name="lidar_type" value="$(arg lidar_type)"/>
   <xacro:property name="export_pose" value="$(arg export_pose)"/>
+  <xacro:property name="tof_sensor_configuration" value="$(arg tof_sensor_configuration)"/>
+  <xacro:property name="tof_sensor_resolution" value="$(arg tof_sensor_resolution)"/>
 
   <!-- chassis -->
   <link name="base_link">
@@ -140,18 +145,13 @@
     <origin xyz="0 0 0.025" rpy="0 0 0"/>
   </xacro:imu>
 
-  <xacro:range_sensor name="range_front_left" parent_link="base_link" topic_name="$(arg robot_name)/range/front/left" visualize="true">
-    <origin xyz="0.17 0.063 0.045" rpy="0 0 0"/>
-  </xacro:range_sensor>
-  <xacro:range_sensor name="range_front_right" parent_link="base_link" topic_name="$(arg robot_name)/range/front/right" visualize="true">
-    <origin xyz="0.17 -0.063 0.045" rpy="0 0 0"/>
-  </xacro:range_sensor>
-  <xacro:range_sensor name="range_rear_left" parent_link="base_link" topic_name="$(arg robot_name)/range/rear/left" visualize="true">
-    <origin xyz="-0.17 0.063 0.05" rpy="0 0 3.141592654"/>
-  </xacro:range_sensor>
-  <xacro:range_sensor name="range_rear_right" parent_link="base_link" topic_name="$(arg robot_name)/range/rear/right" visualize="true">
-    <origin xyz="-0.17 -0.063 0.05" rpy="0 0 3.141592654"/>
-  </xacro:range_sensor>
+    <xacro:if value="${tof_sensor_configuration == 'full'}">
+      <xacro:sensorring_full parent_link="base_link" visualize="false"
+          resolution="${tof_sensor_resolution}"/>
+    </xacro:if>
+    <xacro:if value="${tof_sensor_configuration == 'lights_only'}">
+      <xacro:sensorring_lights_only parent_link="base_link" visualize="false"/>
+    </xacro:if>
 
   <!-- Lidars, only one must be selected -->
   <xacro:if value="${lidar_type == 'rplidar_a2m12'}">
@@ -170,6 +170,8 @@
   <gazebo>
     <plugin filename="libeduard-model-plugin.so" name="eduart::simulation::EduardModelPlugin">
       <kinematic value="$(arg wheel_type)"/>
+      <tof_sensor_configuration>${tof_sensor_configuration}</tof_sensor_configuration>
+      <tof_sensor_resolution>${tof_sensor_resolution}</tof_sensor_resolution>
       <motor name="motor_a" joint_name="motor_a_wheel_joint"/>
       <motor name="motor_b" joint_name="motor_b_wheel_joint"/>
       <motor name="motor_c" joint_name="motor_c_wheel_joint"/>

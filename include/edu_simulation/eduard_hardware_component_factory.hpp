@@ -20,7 +20,11 @@ public:
   EduardHardwareComponentFactory(
     std::shared_ptr<GazeboHardwareAdapter> hardware_adapter, const gz::sim::Entity& entity,
     const std::shared_ptr<const sdf::Element>& sdf, gz::sim::EntityComponentManager& ecm, rclcpp::Node& ros_node);
-};
+
+private:
+    void createSensorring(const gz::sim::Entity& entity, const std::shared_ptr<const sdf::Element>& sdf, gz::sim::EntityComponentManager& ecm, rclcpp::Node& ros_node, const std::string model_name);
+    void createLightsOnly(const gz::sim::Entity& entity, const std::shared_ptr<const sdf::Element>& sdf, gz::sim::EntityComponentManager& ecm, rclcpp::Node& ros_node, const std::string model_name);
+  };
 
 } // end namespace simulation
 } // end namespace eduart
