@@ -25,8 +25,8 @@ def generate_launch_description():
   )
 
   # Publishing Robot Description
-  simulation_package = FindPackageShare('edu_robot_control')
-  eduard_xacro_file = PathJoinSubstitution([simulation_package, 'model', 'urdf', 'eduard.urdf'])
+  robot_control_package = FindPackageShare('edu_robot_control')
+  eduard_xacro_file = PathJoinSubstitution([robot_control_package, 'model', 'urdf', 'eduard.urdf'])
 
   robot_state_publisher = Node(
     package='robot_state_publisher',

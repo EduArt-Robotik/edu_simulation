@@ -21,6 +21,7 @@ def generate_launch_description():
   package_name = 'edu_simulation'
   model_path = os.path.join(get_package_share_directory(package_name), 'model')
   model_path += ':' + os.path.join(get_package_share_directory(package_name), 'world')
+  model_path += ':' + os.path.join(get_package_share_directory(package_name), 'robot')
   plugin_path = os.path.join(get_package_prefix(package_name), 'lib')
 
   # Gazebo Harmonic

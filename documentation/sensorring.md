@@ -23,8 +23,8 @@ the resolution of the sensor (value x value); light sensors only support resolut
 
 # Modify or add Configuration
 
-1. Setup new Xacro-macro in the [sensorring urdf-file](../model/eduard/sensorring.urdf)
-2. Add new condition in the [eduard urdf-file](../model/eduard/eduard.urdf) for the new configuration
+1. Setup new Xacro-macro in the [sensorring urdf-file](../robot/eduard/sensorring.urdf)
+2. Add new condition in the [eduard urdf-file](../robot/eduard/eduard.urdf) for the new configuration
 3. add the configuration from the Xacro-Macro into the [hardware-component-factory](../src/eduard_hardware_component_factory.cpp)  
 You can use [this calculator](https://www.vcalc.com/wiki/roll-pitch-yaw-to-quaternion) to convert between rpy and quaternion  
 **make shure these position and angle values match the values specified in the urdf**

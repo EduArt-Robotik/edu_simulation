@@ -2,7 +2,7 @@
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
   <xacro:macro name="range_sensor" params="name parent_link topic_name visualize:=false resolution:=8 *origin">
-    <xacro:include filename="$(find edu_simulation)/model/eduard/inertial.urdf"/>
+    <xacro:include filename="$(find edu_simulation)/robot/eduard/inertial.urdf"/>
 
     <xacro:property name="size" value="0.01"/>
 

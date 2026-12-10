@@ -1,6 +1,6 @@
 <?xml version='1.0'?>
 <robot xmlns:xacro="http://ros.org/wiki/xacro" name="$(arg robot_name)">
-  <xacro:include filename="$(find edu_simulation)/model/eduard/inertial.urdf"/>
+  <xacro:include filename="$(find edu_simulation)/robot/eduard/inertial.urdf"/>
 
   <xacro:macro name="lidar" params="name parent_link topic_name prefix *origin">
     <!-- Lidar Cassis -->

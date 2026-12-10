@@ -45,7 +45,7 @@ def generate_launch_description():
 
   # Spawn Robot based on URDF File
   simulation_package = FindPackageShare('edu_simulation')
-  eduard_xacro_file = PathJoinSubstitution([simulation_package, 'model', 'eduard', 'eduard.urdf'])
+  eduard_xacro_file = PathJoinSubstitution([simulation_package, 'robot', 'eduard', 'eduard.urdf'])
 
   spawner = Node(
     package='ros_gz_sim',

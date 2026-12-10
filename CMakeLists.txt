@@ -48,6 +48,7 @@ install(
     world
     parameter
     config
+    robot
   DESTINATION share/${PROJECT_NAME}/
 )
 
