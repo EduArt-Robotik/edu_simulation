@@ -6,7 +6,8 @@ from launch import LaunchDescription
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
 
-from launch.substitutions import LaunchConfiguration, EnvironmentVariable, PathJoinSubstitution
+from launch.conditions import IfCondition
+from launch.substitutions import LaunchConfiguration, EnvironmentVariable, PathJoinSubstitution, PythonExpression
 from launch.actions import SetEnvironmentVariable, IncludeLaunchDescription, ExecuteProcess, DeclareLaunchArgument
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 
@@ -16,6 +17,9 @@ def generate_launch_description():
   # Launch Arguments
   world = LaunchConfiguration('world')
   world_arg = DeclareLaunchArgument('world', default_value='depot.world')
+
+  headless = LaunchConfiguration('headless')
+  headless_arg = DeclareLaunchArgument('headless', default_value='false')
   
   # Setting GZ Paths
   package_name = 'edu_simulation'
@@ -31,12 +35,16 @@ def generate_launch_description():
     'gz_sim.launch.py'
   ])
 
+  # launch flags for headless mode: -s -> server only; -r -> run on startup
+  gz_launch_flags = PythonExpression(["'-r -s ' if '", headless, "'.lower() == 'true' else ' '"])
+
   gz_sim = IncludeLaunchDescription(
     PythonLaunchDescriptionSource(gz_sim_launch_file),
     launch_arguments=[(
       'gz_args', [
         '--render-engine ',
         'ogre2 ',
+        gz_launch_flags,
         world,
         # ' -v 4',
         # ' --gui-config ',
@@ -73,6 +81,7 @@ def generate_launch_description():
   # create and return launch description object
   return LaunchDescription([
     world_arg,
+    headless_arg,
     SetEnvironmentVariable(name='GZ_SIM_RESOURCE_PATH', value=model_path),
     SetEnvironmentVariable(name='GZ_SIM_SYSTEM_PLUGIN_PATH', value=plugin_path),
     gz_sim,

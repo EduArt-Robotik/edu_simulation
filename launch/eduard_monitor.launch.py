@@ -23,11 +23,14 @@ def generate_launch_description():
         'use_rviz', default_value='true', description='Start RViz'
     )
 
+    rviz_config_file = LaunchConfiguration('rviz_config_file')
+    rviz_config_file_arg = DeclareLaunchArgument('rviz_config_file', default_value='config.rviz')
+
     # RViz Config
     rviz_config = PathJoinSubstitution([
       FindPackageShare('edu_simulation'),
       'config',
-      'config.rviz'
+      rviz_config_file
     ])
 
     rviz_node = Node(
@@ -62,6 +65,7 @@ def generate_launch_description():
     return LaunchDescription([
       edu_robot_namespace_arg,
       use_rviz_arg,
+      rviz_config_file_arg,
       rviz_node,
       robot_description
     ])

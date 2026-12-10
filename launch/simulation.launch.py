@@ -16,13 +16,17 @@ def generate_launch_description():
     world = LaunchConfiguration('world')
     world_arg = DeclareLaunchArgument('world', default_value='depot.world')
 
+    headless = LaunchConfiguration('headless')
+    headless_arg = DeclareLaunchArgument('headless', default_value='false')
+
     edu_robot_namespace = LaunchConfiguration('edu_robot_namespace')
     edu_robot_namespace_arg = DeclareLaunchArgument('edu_robot_namespace', default_value='eduard')
 
     use_rviz = LaunchConfiguration('use_rviz')
-    use_rviz_arg = DeclareLaunchArgument(
-        'use_rviz', default_value='true', description='Start RViz'
-    )
+    use_rviz_arg = DeclareLaunchArgument('use_rviz', default_value='true', description='Start RViz')
+
+    rviz_config_file = LaunchConfiguration('rviz_config_file')
+    rviz_config_file_arg = DeclareLaunchArgument('rviz_config_file', default_value='config.rviz')
 
     wheel_type = LaunchConfiguration('wheel_type')
     wheel_type_arg = DeclareLaunchArgument('wheel_type', default_value='mecanum', choices=['mecanum', 'offroad'])
@@ -58,7 +62,8 @@ def generate_launch_description():
             launch_directory, 'gazebo.launch.py'
         ])),
         launch_arguments={
-            'world': world
+            'world': world,
+            'headless': headless
         }.items()
     )
 
@@ -88,7 +93,8 @@ def generate_launch_description():
         ])),
         launch_arguments={
             'edu_robot_namespace': edu_robot_namespace,
-            'use_rviz': use_rviz
+            'use_rviz': use_rviz,
+            'rviz_config_file': rviz_config_file
         }.items()
     )
 
@@ -111,8 +117,10 @@ def generate_launch_description():
     return LaunchDescription([
         # Arguments
         world_arg,
+        headless_arg,
         edu_robot_namespace_arg,
         use_rviz_arg,
+        rviz_config_file_arg,
         wheel_type_arg,
         lidar_type_arg,
         tof_sensor_configuration_arg,

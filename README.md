@@ -141,6 +141,10 @@ If your robot model stays gray and you do not see any measurement values you mig
 - only worlds provided in the [world-folder](world/) are valid
 - example: `ros2 launch edu_simulation gazebo.launch.py world:=maze.world`
 
+**headless [bool]**
+- launches gazebo as server only -> no GUI. This helps to save performance
+- defaults to: false
+
 ### eduard.launch.py
 **edu_robot_namespace [str]**
 - namespace that the robot will use
@@ -194,6 +198,11 @@ If your robot model stays gray and you do not see any measurement values you mig
 **use_rviz [bool]**
 - whether to open RViZ alongside the simulation. Disable this if you want to launch RViZ at a different place
 - defaults to: true
+
+**rviz_config_file [str]**
+- the name of the rviz config file that will be used
+- possible values: only the name of files that are located in the [config](config/)-folder are valid
+- defaults to: 'config.rviz'
 
 ### simulation.launch.py
 this launch file combines the 3 Files above, so all of their Arguments are valid
