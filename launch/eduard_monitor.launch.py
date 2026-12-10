@@ -6,6 +6,7 @@ from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
 
 from launch.actions import IncludeLaunchDescription, DeclareLaunchArgument
+from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import Command, LaunchConfiguration, EnvironmentVariable, PathJoinSubstitution
 
@@ -15,6 +16,11 @@ def generate_launch_description():
     edu_robot_namespace = LaunchConfiguration('edu_robot_namespace')
     edu_robot_namespace_arg = DeclareLaunchArgument(
         'edu_robot_namespace', default_value=os.getenv('EDU_ROBOT_NAMESPACE', default='eduard')
+    )
+
+    use_rviz = LaunchConfiguration('use_rviz')
+    use_rviz_arg = DeclareLaunchArgument(
+        'use_rviz', default_value='true', description='Start RViz'
     )
 
     # RViz Config
@@ -28,6 +34,7 @@ def generate_launch_description():
       package='rviz2',
       executable='rviz2',
       name='rviz2',
+      condition=IfCondition(use_rviz),
       namespace=edu_robot_namespace,
       arguments=['-d', rviz_config],
       parameters=[
@@ -54,6 +61,7 @@ def generate_launch_description():
 
     return LaunchDescription([
       edu_robot_namespace_arg,
+      use_rviz_arg,
       rviz_node,
       robot_description
     ])

@@ -13,7 +13,7 @@ def generate_launch_description():
   edu_robot_namespace_arg = DeclareLaunchArgument('edu_robot_namespace', default_value='eduard')
 
   wheel_type = LaunchConfiguration('wheel_type')
-  wheel_type_arg = DeclareLaunchArgument('wheel_type', default_value='mecanum')
+  wheel_type_arg = DeclareLaunchArgument('wheel_type', default_value='mecanum', choices=['mecanum', 'offroad'])
 
   visualize_rays = LaunchConfiguration('visualize_rays')
   visualize_rays_arg = DeclareLaunchArgument('visualize_rays', default_value='false')
@@ -29,7 +29,7 @@ def generate_launch_description():
   tof_sensor_resolution_arg = DeclareLaunchArgument('tof_sensor_resolution', default_value='8', description='Resolution of the ToF sensor ring[value x value]; lights only support 8x8')
 
   lidar_type = LaunchConfiguration('lidar_type')
-  lidar_type_arg = DeclareLaunchArgument('lidar_type', default_value='rplidar_a2m12', choices=['rplidar_a2m12', 'livox_mid360'])
+  lidar_type_arg = DeclareLaunchArgument('lidar_type', default_value='rplidar_a2m12', choices=['rplidar_a2m12', 'livox_mid360', 'none'])
 
   pos_x = LaunchConfiguration('pos_x')
   pos_x_arg = DeclareLaunchArgument('pos_x', default_value='0.0')

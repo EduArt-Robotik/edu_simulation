@@ -15,10 +15,10 @@ def generate_launch_description():
   edu_robot_namespace_arg = DeclareLaunchArgument('edu_robot_namespace', default_value='eduard')
 
   wheel_type = LaunchConfiguration('wheel_type')
-  wheel_type_arg = DeclareLaunchArgument('wheel_type', default_value='mecanum')
+  wheel_type_arg = DeclareLaunchArgument('wheel_type', default_value='mecanum', choices=['mecanum', 'offroad'])
 
   lidar_type = LaunchConfiguration('lidar_type')
-  lidar_type_arg = DeclareLaunchArgument('lidar_type', default_value='rplidar_a2m12', choices=['rplidar_a2m12', 'livox_mid360'])
+  lidar_type_arg = DeclareLaunchArgument('lidar_type', default_value='rplidar_a2m12', choices=['rplidar_a2m12', 'livox_mid360', 'none'])
 
   tof_sensor_configuration = LaunchConfiguration('tof_sensor_configuration')
   tof_sensor_configuration_arg = DeclareLaunchArgument(

@@ -1,12 +1,12 @@
 # edu_simulation
 
-Contains Gazebo simulation models for all EduArt's robots. At the moment it works on Ubuntu 24.04 only.
+Contains Gazebo simulation models for all EduArt's robots. At the moment it works on Ubuntu 24.04 with ROS2-Jazzy only.
 
 ## Installation
 
-### Using Docker
+### On MAC
 
-#### On MAC
+#### using Docker
 
 >**Note:** EXPERIMENTAL!!!
 
@@ -37,13 +37,13 @@ docker exec -it eduart-simulation-0.4.0 bash
 
 For launching the simulation please see section [Launching Simulator](#launching-simulator).
 
-### Preparation
+### On Ubuntu (Recommended)
 
 Before compiling and installing the simulation it is required to clone this repository and also to clone EduArt dependencies into your ROS2 workspace.
 
 ```bash
 cd ~/<your ros2 workspace>/src
-git clone https://github.com/EduArt-Robotik/edu_robot.git
+git clone https://github.com/EduArt-Robotik/edu_robot.git --recursive
 git clone https://github.com/EduArt-Robotik/edu_robot_control.git
 git clone https://github.com/EduArt-Robotik/edu_simulation.git
 cd ..
@@ -79,63 +79,142 @@ cd ~/<your ros2 workspace>
 colcon build --symlink-install --packages-select edu_robot edu_robot_control edu_simulation --event-handlers console_direct+
 ```
 
-## Models
+## Launching the Simulator
 
-[link](documentation/models.md)
+> If you are using a Virtual Machine (Virtual Box, VMWare,...)  and experience the error that the simulation viewport stays gray or black, see [this note!](#gazebo-in-virtual-machines)
 
-## Launching Simulator
+>**Note**: The simulator could need some time for launching.
 
-After the package was built Gazebo it will be launched using a provided ROS launch file. This launch file adds all content coming with this package.
+After the package was built Gazebo it can be launched using a provided ROS2 launch files. These files add all content coming with this package.
 
-Source your ROS2 environment if not already done;
+1. Source your ROS2 environment if not already done;
 
 ```bash
 source ~/<your ros2 workspace>/install/setup.bash
 ```
 
-Now you can launch Gazebo with the warehouse world using following launch file:
+### Complete simulation
 
+2. Launch the complete simulation using one command:
+
+```bash
+ros2 launch edu_simulation simulation.launch.py
+```
+this launches
+- gazebo 
+- spawns the robot in the simulation
+- tools to visualize the robot (rviz, robot-state-publisher)
+
+
+The launch file waits for the gazebo create service to be available before spawning the robot. Otherwise the are rendering Problems
+
+### Launching components separately
+
+2. Launch Gazebo
 ```bash
 ros2 launch edu_simulation gazebo.launch.py
 ```
 
-Alternatively, you can launch Gazebo with the EduArt maze world:
+3. spawn the robot
 ```bash
-ros2 launch edu_simulation gazebo.launch.py world:=maze.world 
+ros2 launch edu_simulation eduard.launch.py
 ```
+you can specify the configuration of the robot. Refer to [Launch arguments](#launch-arguments)
 
-> If you are using a Virtual Machine (Virtual Box, VMWare,...)  and experience the error that the simulation viewport stays gray or black, see this note!
-
-After the Gazebo is launched a Eduard robot can be placed by using following launch file:
-
-```bash
-ros2 launch edu_simulation eduard.launch.py wheel_type:=mecanum pos_x:=0.0 pos_y:=0.0 pos_z:=0.04 yaw:=0.0 edu_robot_namespace:=eduard/blue
-```
-Alternative wheel type is **offroad**. Note: the kinematic is automatically selected by the argument wheel_type and can't be changed by user later.
-
-Press the Play button on the bottom left of the simulation window.
-All sensor measurements and other stats can be observed using RViz:
-
+4. (Optional) Launch visualization Tools
 ```bash
 ros2 launch edu_simulation eduard_monitor.launch.py edu_robot_namespace:=eduard/blue
 ```
 If your robot model stays gray and you do not see any measurement values you might need to adjust the fixed frame to `eduard/blue/base_link`.
 
->**Note**: The simulator could need some time for launching.
+### in both cases
 
-| Launch Argument | Description | Default Value |
-|-----------------|-------------|---------------|
-| wheel_type | can be **mecanum** or **offroad** | **mecanum** |
-| pos_x | spawn position x | 0.0 |
-| pos_y | spawn position y | 0.0 |
-| pos_z | spawn position z | 0.07 |
-| yaw | spawn orientation | 0.0 |
-| edu_robot_namespace | robot's namespace | **eduard** |
+5. press the Play button on the bottom-left Corner of the Gazebo Window to start the simulation
 
+6. observe Sensor measurements inside RViZ
 
-## After the launch
+## Launch arguments
 
-After launching the simulator and placing a robot into the envrionment (just drag and drop the desired model from the menu on the left), you may notice that not much is happening in there. But before we can move around we first have to enable the motors:
+### gazebo.launch.py
+**world [str]**
+- select the world that is launched
+- only worlds provided in the [world-folder](world/) are valid
+- example: `ros2 launch edu_simulation gazebo.launch.py world:=maze.world`
+
+### eduard.launch.py
+**edu_robot_namespace [str]**
+- namespace that the robot will use
+- defaults to: 'eduard'
+
+**wheel_type [str]**
+- what wheels to mount on the robot
+- possible values: 'mecanum', 'offroad'
+- defaults to: 'mecanum'
+
+**lidar_type [str]**
+- what type of LiDAR to mount on the robot
+- possible values: 'rplidar_a2m12', 'livox_mid360', 'none'
+- defaults to: 'rplidar_a2m12'
+
+**tof_sensor_configuration [str]**
+- how the tof sensors of the Sensorring are configured. Refer to [this](documentation/sensorring.md) for more information
+- possible values: 'full', 'lights_only'
+- defaults to: 'lights_only'
+
+**tof_sensor_resolution [int]**
+- the resolution of the mounted ToF-Sensors. Sensors have 'value x value' Points. Refer to [this](documentation/sensorring.md) for more information
+- possible values: all positive integers; currently sensors with 8x8 or 32x32 points are mounted to the real robots
+- defaults to: 8
+
+**pos_x [float]**
+- initial x-Position of the robot inside the simulation
+- defaults to: 0.0
+
+**pos_y [float]**
+- initial y-Position of the robot inside the simulation
+- defaults to: 0.0
+
+**pos_z [float]**
+- initial z-Position of the robot inside the simulation
+- defaults to: 0.07
+
+**yaw [float]**
+- initial yaw-Rotation of the robot inside the simulation
+- defaults to: 0.0
+
+**export_pose [bool]**
+- enable this to log the current poses of the robot into a seperate file. Can be used as ground truth when testing Localization
+- defaults to: false
+
+### eduard_monitor.launch.py
+**edu_robot_namespace [str]**
+- namespace that the robot will use
+- defaults to: 'eduard'
+
+**use_rviz [bool]**
+- whether to open RViZ alongside the simulation. Disable this if you want to launch RViZ at a different place
+- defaults to: true
+
+### simulation.launch.py
+this launch file combines the 3 Files above, so all of their Arguments are valid
+
+## Controlling the Robot
+
+You may notice that not much is happening in there. But before we can move around we first have to enable the motors:
+
+### With the virtual Joystick (Recommended)
+
+The virtual Joystick Package provides a Web Interface to control the Robot
+
+Clone [the Repository](https://github.com/EduArt-Robotik/edu_virtual_joy.git) and follow the Instruction to launch from docker container
+
+> make sure virtual-Joystick launches with the same namespace as the robot inside the simulation. Otherwise you won't be able to control the robot.
+
+### With a Controller
+
+Refer to the [Edu_Robot_Control](https://github.com/EduArt-Robotik/edu_robot_control) Repository for more information on how to launch the controller
+
+### With the Command Line
 
 ```bash
 ros2 service call /eduard/blue/set_mode edu_robot/srv/SetMode
@@ -185,12 +264,19 @@ LIBGL_DRI3_DISABLE=true ros2 launch edu_simulation gazebo.launch.py
 
 ## Models
 
-[link](documentation/models.md)
+Find a List of all model that are currently available [here](documentation/models.md)
 
-## World
+## Worlds
 
-## Usage
+Find a List of all model that are currently available [here](documentation/worlds.md)
 
-### Robots
+## Robots
 
-[configure distance Sensors](documentation/sensorring.md)
+The following Robots are available to be used:
+
+### Eduard
+
+This is the default Robot that can be equipped with different wheel types to suit all types of Terrains. For more Information refer to the [Product Page](https://eduart-robotik.com/de/products/rd-platform-eduard.html)
+
+
+The Robot can optionally be equipped with multiple distance sensors to measure objects all around. Refer to [this document](documentation/sensorring.md) for more information on how to configure and select these sensors
