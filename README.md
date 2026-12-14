@@ -2,7 +2,18 @@
 
 Contains Gazebo simulation models for all EduArt's robots. At the moment it works on Ubuntu 24.04 with ROS2-Jazzy only.
 
-## Installation
+## Table of contents
+1. [Installation](#1-installation)
+2. [Launching the Simulation](#2-launching-the-simulator)
+3. [Launch arguments](#3-launch-arguments)
+4. [Controlling the Robot](#4-controlling-the-robot)
+5. [Gazebo in Virtual Machines](#5-gazebo-in-virtual-machines)
+6. [Autonomous Driving](#6-autonomous-driving)
+7. [Models](#7-models)
+8. [Worlds](#8-worlds)
+9. [Robots](#9-robots)
+
+## 1. Installation
 
 ### On MAC
 
@@ -79,7 +90,7 @@ cd ~/<your ros2 workspace>
 colcon build --symlink-install --packages-select edu_robot edu_robot_control edu_simulation --event-handlers console_direct+
 ```
 
-## Launching the Simulator
+## 2. Launching the Simulator
 
 > If you are using a Virtual Machine (Virtual Box, VMWare,...)  and experience the error that the simulation viewport stays gray or black, see [this note!](#gazebo-in-virtual-machines)
 
@@ -133,7 +144,7 @@ If your robot model stays gray and you do not see any measurement values you mig
 
 6. observe Sensor measurements inside RViZ
 
-## Launch arguments
+## 3. Launch arguments
 
 ### gazebo.launch.py
 **world [str]**
@@ -207,7 +218,7 @@ If your robot model stays gray and you do not see any measurement values you mig
 ### simulation.launch.py
 this launch file combines the 3 Files above, so all of their Arguments are valid
 
-## Controlling the Robot
+## 4. Controlling the Robot
 
 You may notice that not much is happening in there. But before we can move around we first have to enable the motors:
 
@@ -251,7 +262,7 @@ angular:
 
 We set the linear x velocity to 0.1 and further add -r 10 and -p 100 at the end. The option -r 10 repeats the command 10 times per second and -p 100 just shows us 1 out of every 100 commands sent this way. The reason this is necessary lies in a safety mechanism integrated in the eduard robot, if it receives no movement command for 200ms (even if it tells it to not move at all) it will cease all movement.
 
-## Gazebo in Virtual Machines
+## 5. Gazebo in Virtual Machines
 When using Gazebo in a Virtual Machine you probably need to set the environment variable `LIBGL_DRI3_DISABLE` to `true`. Either do this when calling the launch-file or inside the launch-description of the launch file. <br>
 
 ### Modify Launch File 
@@ -271,15 +282,19 @@ In the `gazebo.launch.py` file:
 LIBGL_DRI3_DISABLE=true ros2 launch edu_simulation gazebo.launch.py
 ```
 
-## Models
+## 6. Autonomous Driving
+
+For launch files and instructions regarding autonomous driving with nav2, please refer to the [edu_fleet](https://github.com/EduArt-Robotik/edu_fleet) Repository
+
+## 7. Models
 
 Find a List of all model that are currently available [here](documentation/models.md)
 
-## Worlds
+## 8. Worlds
 
 Find a List of all model that are currently available [here](documentation/worlds.md)
 
-## Robots
+## 9. Robots
 
 The following Robots are available to be used:
 
