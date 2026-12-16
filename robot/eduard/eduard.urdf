@@ -177,14 +177,18 @@
       <motor name="motor_c" joint_name="motor_c_wheel_joint"/>
       <motor name="motor_d" joint_name="motor_d_wheel_joint"/>
     </plugin>
-    <!-- if enabled ground truth poses will be exported -->
-    <xacro:if value="${export_pose == 'true'}">
+  </gazebo>
+
+  <!-- Export pose plugin if requested -->
+  <xacro:if value="${export_pose}">
+    <gazebo>
       <plugin filename="libmodel-pose-exporter-plugin.so" name="eduart::simulation::PoseExporter">
         <export_format type="CSV"/>
-        <file name="/tmp/$(arg robot_name)_pose.txt"/>
+        <file name="/workspaces/edu_ros2/src/edu_localization_eval/trajectories/$(arg robot_name)_pose.traj"/>
+        <export_frequency hz="20.0"/>
       </plugin>
-    </xacro:if>
-  </gazebo>
+    </gazebo>
+  </xacro:if>
 
   <!-- World Plugins needed for Sensors -->
   <!-- TODO: should it moved to the world tag? Or is it okay here? Maybe its loaded multiple times here... -->

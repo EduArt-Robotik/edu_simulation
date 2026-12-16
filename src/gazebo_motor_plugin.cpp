@@ -39,7 +39,7 @@ void GazeboMotorPlugin::Configure(
     ecm.CreateComponent(_joint_entity, gz::sim::components::JointVelocity());
   }
   if (!ecm.EntityHasComponentType(_joint_entity, gz::sim::components::JointForceCmd().TypeId())) {
-    ecm.CreateComponent(_joint_entity, gz::sim::components::JointForceCmd());
+    ecm.CreateComponent(_joint_entity, gz::sim::components::JointForceCmd({0.0}));
   }
 
   // Communication to Outer System
@@ -93,7 +93,7 @@ void GazeboMotorPlugin::PreUpdate(const gz::sim::UpdateInfo& info, gz::sim::Enti
   const double velocity = ecm.Component<gz::sim::components::JointVelocity>(_joint_entity)->Data()[0];
   _effort[0] = _pid->process(_cmd_velocity[0], velocity, dt);
 
-  if (ecm.SetComponentData<gz::sim::components::JointForceCmd>(_joint_entity, _effort) == false) {
+  if (_effort[0] != 0.0 && ecm.SetComponentData<gz::sim::components::JointForceCmd>(_joint_entity, _effort) == false) {
     gzerr << "error during setting force (" << _effort[0] << ") to joint" << std::endl;
   }
 }

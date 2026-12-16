@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include <chrono>
 #include <gz/sim/System.hh>
 
 #include <gz/sim/Model.hh>
@@ -29,6 +30,9 @@ private:
 
   gz::sim::Model _model;
   std::ofstream _file;
+
+  double _dt = 0.02; // the sim-time difference between 2 exported poses; 0.02 -> 50 Hz
+  std::chrono::steady_clock::duration _last_export_time = std::chrono::steady_clock::duration::zero(); // sim-time timestamp of the last exported pose
 
   enum class ExportFormat
   {

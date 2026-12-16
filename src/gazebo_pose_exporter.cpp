@@ -1,5 +1,6 @@
 #include "edu_simulation/gazebo_pose_exporter.hpp"
 
+#include <gz/common/Console.hh>
 #include <gz/plugin/Register.hh>
 #include <gz/sim/Util.hh>
 
@@ -28,14 +29,14 @@ void PoseExporter::Configure(
     const auto format_string = element->GetAttribute("type")->GetAsString();
     if (format_string == "csv") {
       _export_format = ExportFormat::CSV;
-      gzlog << "export format set to CSV" << std::endl;
+      gzmsg << "export format set to CSV" << std::endl;
     }
     else if (format_string == "tum") {
       _export_format = ExportFormat::TUM;
-      gzlog << "export format set to TUM" << std::endl;
+      gzmsg << "export format set to TUM" << std::endl;
     }
     else {
-      gzlog << "unknown export format: " << format_string << ", using default (CSV)" << std::endl;
+      gzmsg << "unknown export format: " << format_string << ", using default (CSV)" << std::endl;
     }
   }
 
@@ -47,10 +48,19 @@ void PoseExporter::Configure(
       gzerr << "could not open file: " << file_name << std::endl;
     }
     else {
-      gzlog << "export poses to file: " << file_name << std::endl;
+      gzmsg << "export poses to file: " << file_name << std::endl;
       if (_export_format == ExportFormat::CSV) {
-        _file << "time,position_x,position_y,position_z,orientation_x,orientation_y,orientation_z,orientation_w" << std::endl;
+        _file << "#name GroundTruth Trajectory" << std::endl <<
+         "#fields t,px,py,pz,qx,qy,qz,qw" << std::endl;
       }
+    }
+  }
+
+  if (const auto element = sdf->FindElement("export_frequency"); element != nullptr) {
+    const auto frequency = element->Get<double>("hz");
+    if (frequency > 0.0) {
+      _dt = 1.0 / frequency;
+      gzmsg << "export frequency set to " << frequency << " Hz" << std::endl;
     }
   }
 }
@@ -63,6 +73,11 @@ void PoseExporter::PostUpdate(const gz::sim::UpdateInfo& info, const gz::sim::En
 
   const auto pose = gz::sim::worldPose(_model.Entity(), ecm);
   const auto time = info.simTime;
+
+  if (std::chrono::duration<double>(time - _last_export_time).count() <= _dt) {
+    return;
+  }
+  _last_export_time = time;
 
   if (_export_format == ExportFormat::CSV) {
     _file << std::chrono::duration<double>(time).count() << ","
