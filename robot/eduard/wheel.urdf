@@ -22,10 +22,10 @@
     <link name="${wheel_link_name}">
       <visual name="visual">
         <geometry>
-          <xacro:if value="${name == 'motor_a' or name == 'motor_c'}">
+          <xacro:if value="${name == 'motor_b' or name == 'motor_c'}">
             <mesh filename="model://eduard/mesh/mecanum-wheel-right-eduard.dae"/>
           </xacro:if>
-          <xacro:if value="${name == 'motor_b' or name == 'motor_d'}">
+          <xacro:if value="${name == 'motor_a' or name == 'motor_d'}">
             <mesh filename="model://eduard/mesh/mecanum-wheel-left-eduard.dae"/>
           </xacro:if>
         </geometry>

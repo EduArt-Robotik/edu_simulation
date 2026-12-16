@@ -1,0 +1,114 @@
+<?xml version='1.0'?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro" xmlns:gz="http://gazebosim.org/schema" name="$(arg robot_name)">
+
+    <!-- Includes -->
+    <xacro:include filename="$(find edu_simulation)/robot/arthur/inertial.urdf.xacro"/>
+    <xacro:include filename="$(find edu_simulation)/robot/arthur/wheel.urdf.xacro"/>
+
+    <!-- Arguments -->
+    <xacro:arg name="robot_name" default="arthur"/>
+
+    <xacro:property name="robot_name" value="$(arg robot_name)"/>
+
+
+    <!-- Chassis -->
+    <link name="base_link">
+        <visual>
+            <geometry>
+                <mesh filename="model:arthur/mesh/arthur.dae"/>
+            </geometry>
+        </visual>
+        <!-- <collision>
+            <origin xyz="0 0 0.1565" rpy="0 0 0"/>
+            <geometry>
+                <box size="0.8 0.6 0.313"/>
+            </geometry>
+        </collision> -->
+        <xacro:inertial_block mass="50.0" length="0.8" width="0.6" height="0.313"/>
+    </link>
+
+    <!-- Wheels -->
+    <!-- Rear Right -->
+    <xacro:wheel name="motor_a" parent_link="base_link">
+        <origin xyz="-0.278 -0.216 0.015" rpy="-1.570796327 0 0"/>
+    </xacro:wheel>
+    <!-- Front Right -->
+    <xacro:wheel name="motor_b" parent_link="base_link">
+        <origin xyz="0.278 -0.216 0.015" rpy="-1.570796327 0 0"/>
+    </xacro:wheel>
+    <!-- Rear Left -->
+    <xacro:wheel name="motor_c" parent_link="base_link">
+        <origin xyz="-0.278 0.216 0.015" rpy="1.570796327 0 0"/>
+    </xacro:wheel>  
+    <!-- Front Left -->
+    <xacro:wheel name="motor_d" parent_link="base_link">
+       <origin xyz="0.278 0.216 0.015" rpy="1.570796327 0 0"/>
+    </xacro:wheel> 
+
+    <!-- Wheel Friction for Mecanum -->
+    <!-- TODO: would be nice to move this into wheel.urdf, but doesn't work there... -->
+    <gazebo reference="motor_a_wheel">
+        <collision>
+        <surface>
+            <friction>
+            <ode>
+                <mu>1.0</mu>
+                <mu2>0.0</mu2>
+                <fdir1 gz:expressed_in="base_link">1 -1 0</fdir1>
+            </ode>
+            </friction>
+        </surface>
+        </collision>        
+    </gazebo>
+    <gazebo reference="motor_b_wheel">
+        <collision>
+        <surface>
+            <friction>
+            <ode>
+                <mu>1.0</mu>
+                <mu2>0.0</mu2>
+                <fdir1 gz:expressed_in="base_link">1 1 0</fdir1>
+            </ode>
+            </friction>
+        </surface>
+        </collision>        
+    </gazebo>
+    <gazebo reference="motor_c_wheel">
+        <collision>
+        <surface>
+            <friction>
+            <ode>
+                <mu>1.0</mu>
+                <mu2>0.0</mu2>
+                <fdir1 gz:expressed_in="base_link">1 1 0</fdir1>
+            </ode>
+            </friction>
+        </surface>
+        </collision>        
+    </gazebo>
+    <gazebo reference="motor_d_wheel">
+        <collision>
+        <surface>
+            <friction>
+            <ode>
+                <mu>1.0</mu>
+                <mu2>0.0</mu2>
+                <fdir1 gz:expressed_in="base_link">1 -1 0</fdir1>
+            </ode>
+            </friction>
+        </surface>
+        </collision>        
+    </gazebo>
+
+  <!-- Plugins -->
+  <gazebo>
+    <plugin filename="libeduard-model-plugin.so" name="eduart::simulation::EduardModelPlugin">
+      <kinematic value="mecanum"/>
+      <motor name="motor_a" joint_name="motor_a_wheel_joint"/>
+      <motor name="motor_b" joint_name="motor_b_wheel_joint"/>
+      <motor name="motor_c" joint_name="motor_c_wheel_joint"/>
+      <motor name="motor_d" joint_name="motor_d_wheel_joint"/>
+    </plugin>
+  </gazebo>
+
+</robot>

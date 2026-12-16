@@ -33,6 +33,11 @@ EduardGazeboBot::EduardGazeboBot(
 
   // set initial mode
   _mode_state_machine.switchToMode(eduart::robot::RobotMode::INACTIVE);
+
+  // TODO: remove; this is just a quick hack
+  // TODO: this needs a proper implementation to change params for arthur (maybe add arthur into edu_robot?)
+  _parameter.mecanum.length.x = 0.556f;
+  _parameter.mecanum.length.y = 0.432f;
 }
 
 EduardGazeboBot::~EduardGazeboBot()

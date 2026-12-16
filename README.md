@@ -2,7 +2,7 @@
 
 Contains Gazebo simulation models for all EduArt's robots. At the moment it works on Ubuntu 24.04 with ROS2-Jazzy only.
 
-## Table of contents
+**Table of contents**
 1. [Installation](#1-installation)
 2. [Launching the Simulation](#2-launching-the-simulator)
 3. [Launch arguments](#3-launch-arguments)

@@ -1,0 +1,89 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro" xmlns:gz="http://gazebosim.org/schema">
+
+<!-- Defines a wheel used for robot Arthur. The name must be: motor_a, motor_b, motor_c or motor_d! -->
+<xacro:macro name="wheel" params="name parent_link *origin">
+  <xacro:include filename="$(find edu_simulation)/robot/arthur/inertial.urdf.xacro"/>
+
+  <xacro:property name="wheel_link_name" value="${name}_wheel"/>
+  <xacro:property name="wheel_joint_name" value="${wheel_link_name}_joint"/>
+
+  <!-- Joint for the wheel connected to the parent link. -->
+  <joint name="${wheel_joint_name}" type="continuous">
+    <parent link="${parent_link}"/>
+    <child link="${wheel_link_name}"/>
+    <axis xyz="0 0 1"/>
+    <xacro:insert_block name="origin"/>
+  </joint>
+
+  <!-- Wheel Link -->
+  <link name="${wheel_link_name}">
+    <visual name="visual">
+      <geometry>
+        <xacro:if value="${name == 'motor_b' or name == 'motor_c'}">
+          <mesh filename="model://eduard/mesh/mecanum-wheel-right-eduard.dae"/>
+        </xacro:if>
+        <xacro:if value="${name == 'motor_a' or name == 'motor_d'}">
+          <mesh filename="model://eduard/mesh/mecanum-wheel-left-eduard.dae"/>
+        </xacro:if>
+      </geometry>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder radius="0.05" length="0.055"/>
+      </geometry>          
+    </collision>
+    <xacro:inertial_cylinder mass="1.0" radius="0.05" length="0.055"/>
+  </link>
+
+
+  <!-- Motor Controller Plugin for Controlling Wheel Rotation -->
+  <gazebo>
+    <plugin filename="libeduard-motor-plugin.so" name="eduart::simulation::GazeboMotorPlugin">
+      <joint_name>${wheel_joint_name}</joint_name>
+      <max_torque>3.0</max_torque>
+      <pid>
+        <!-- Measured T = 1ms, L = 7ms -->
+        <!-- kp = 0.9 * (T / L) = 0.128571429 -->
+        <!-- ki = (0.3 * T) / (L * L) = 6.12 -->
+        <!-- -->
+        <kp>0.128571429</kp>
+        <ki>6.12244898</ki>
+        <kd>0.0</kd>
+      </pid>
+    </plugin>
+  </gazebo>
+
+  <!-- Friction for all wheels -->
+  <gazebo reference="${wheel_link_name}">
+    <collision>
+      <surface>
+        <friction>
+          <ode>
+            <!-- Mecanum -->
+            <!-- TODO: does not work here. No idea why... -->
+            <!-- <xacro:if value="${type == 'mecanum'}">
+              <mu>1.0</mu>
+              <mu2>0.0</mu2>
+              <xacro:if value="${name == 'motor_a' or name == 'motor_d'}">
+                <fdir1 gz:expressed_in="${parent_link}">1 -1 0</fdir1>
+              </xacro:if>
+              <xacro:if value="${name == 'motor_b' or name == 'motor_c'}">
+                <fdir1 gz:expressed_in="${parent_link}">1 1 0</fdir1>
+              </xacro:if>
+            </xacro:if> -->
+          </ode>
+        </friction>
+        <bounce>
+          <restitution_coefficient>0.0</restitution_coefficient>
+          <threshold>0.0</threshold>
+        </bounce>
+        <contact>
+          <collide_bitmask>0xffff</collide_bitmask>
+        </contact>
+      </surface>
+    </collision>        
+  </gazebo>
+
+</xacro:macro>
+</robot>
